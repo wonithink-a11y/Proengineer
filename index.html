@@ -40,10 +40,11 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const $m=document.getElementById('m'),next=()=>ORDER.find(i=>!R.has(i));
 function prog(){document.getElementById('pg').textContent=`읽음 ${R.size} / ${L.length}`;}
 function home(){cur='';if(location.hash)location.hash='';prog();const nx=next();
- $m.innerHTML=`<div class="card"><h2>공부 순서</h2>${nx?`<div class="item" onclick="go('${nx}')"><span class="n">▶ ${esc(byId[nx].t)}<div class="muted">${esc(stage(nx))} · ${byId[nx].min||''}분</div></span></div>`:'<div class="muted">모두 읽음</div>'}</div>`
-  +KB_STAGES.map(([nm,ids])=>{ids=ids.filter(i=>byId[i]);if(!ids.length)return '';const r=ids.filter(i=>R.has(i)).length;
-   return `<div class="card"><details class="stg"${ids.includes(nx)?' open':''}><summary>${esc(nm)} <span class="cnt">${r}/${ids.length}</span></summary>${ids.map(i=>`<div class="item" onclick="go('${i}')"><span class="n">${esc(byId[i].t)}</span>${R.has(i)?'<span class="done">✓</span>':`<span class="muted">${byId[i].min||''}분</span>`}</div>`).join('')}</details></div>`;}).join('')
-  +`<p class="muted" style="text-align:center">기초 공부 · 앱 v247 기준${PUB?' · 공개판':''}</p>`;scrollTo(0,0);}
+ $m.innerHTML=`<div class="card"><h2>공부 순서</h2>${nx?`<div class="item" onclick="go('${nx}')"><span class="n">▶ ${esc(byId[nx].t)}<div class="muted">${esc(stage(nx))} · ${byId[nx].min||''}분</div></span></div>`:'<div class="muted">모두 읽음</div>'}
+  <div class="row" style="gap:6px;margin-top:8px"><input id="fq" placeholder="🔍 검색" oninput="find(this.value)" style="flex:1;font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--fg)"><button class="btn sm" onclick="bank()">🎲 10문제</button></div></div>`
+  +KB_STAGES.map(([nm,ids],si)=>{ids=ids.filter(i=>byId[i]);if(!ids.length)return '';const r=ids.filter(i=>R.has(i)).length;
+   return `<div class="card stc"><details class="stg"${ids.includes(nx)?' open':''}><summary>${esc(nm)} <span class="cnt">${r}/${ids.length}</span></summary>${ids.map(i=>`<div class="item" data-id="${i}" onclick="go('${i}')"><span class="n">${esc(byId[i].t)}</span>${R.has(i)?'<span class="done">✓</span>':`<span class="muted">${byId[i].min||''}분</span>`}</div>`).join('')}<div style="text-align:right;margin-top:6px"><button class="btn ghost sm" onclick="bank(${si})">🎲 이 단계 문제</button></div></details></div>`;}).join('')
+  +`<p class="muted" style="text-align:center">기초 공부 · 앱 v248 기준${PUB?' · 공개판':''}</p>`;scrollTo(0,0);}
 const stage=id=>(KB_STAGES.find(s=>s[1].includes(id))||[''])[0];
 function site(s){if(!s||PUB)return '';if(typeof s==='string')return `<div class="kb-h">🏭 우리 현장</div><div class="kb">${s}</div>`;
  const chip=c=>{if(!c)return '';const [t,...r]=c.split(':');return ` <span class="kb-chip kb-${t}">${esc(r.join(':'))}</span>`;};
@@ -56,13 +57,22 @@ function go(id){const l=byId[id];if(!l)return home();cur=id;if(location.hash.sli
   <h2 style="margin-top:10px">${esc(l.t)}</h2><div class="muted">${esc(l.f||'')} · ${l.min||''}분</div>${site(l.site)}${sumOnly(l.site)}
   <div class="kb-h">📖 본문</div><div class="kb">${l.a}</div>${l.tip?`<div class="kb-box">✍️ <b>답안 요령</b><br>${esc(l.tip)}</div>`:''}
   ${C.length?`<details style="margin:10px 0"><summary>🎴 용어 ${C.length}</summary><div class="kv" style="margin-top:6px">${C.map(c=>`<span class="k">${esc(c.t)}</span><span>${esc(c.d)}</span>`).join('')}</div></details>`:''}
-  ${Q.length?`<div class="kb-h">❓ 확인 문제</div>${Q.map(q=>`<div class="kbq" style="margin:8px 0"><b>${esc(q.q)}</b>${q.o.map((o,j)=>`<div class="kbo" data-ok="${j===q.a?1:0}" onclick="ans(this)"><span class="n">${j+1}. ${esc(o)}</span></div>`).join('')}<details><summary>해설</summary><div class="path-box">${esc(q.e||'')}</div></details></div>`).join('')}`:''}
-  ${K.length?`<div class="kb-h">🧮 계산 문제</div>${K.map(c=>`<div class="kbq" style="margin:10px 0" data-a="${c.a}" data-tol="${c.tol||0.02}"><b>${esc(c.q)}</b><div class="row" style="gap:6px;margin-top:6px"><input type="number" step="any" inputmode="decimal" style="width:130px"><span>${esc(c.u||'')}</span><button class="btn sm" onclick="calc(this)">확인</button></div><div class="res" style="font-weight:600;margin-top:4px"></div><details><summary>풀이</summary><div class="path-box">${esc(c.e||'')}</div></details></div>`).join('')}`:''}
+  ${Q.length?`<div class="kb-h">❓ 확인 문제</div>${Q.map(qH).join('')}`:''}
+  ${K.length?`<div class="kb-h">🧮 계산 문제</div>${K.map(cH).join('')}`:''}
   <div class="row" style="gap:6px;margin-top:14px"><button class="btn ${R.has(id)?'ghost ':''}sm" onclick="mark('${id}')">${R.has(id)?'읽음 취소':'✅ 읽음'}</button>${R.has(id)&&next()?`<button class="btn sm" onclick="go('${next()}')">다음 ▶</button>`:''}</div></div>`;
  kbAnim($m);scrollTo(0,0);prog();}
 function ans(el){const q=el.closest('.kbq');q.querySelectorAll('.kbo').forEach(o=>o.classList.remove('kb-ok','kb-ng'));el.classList.add(el.dataset.ok==='1'?'kb-ok':'kb-ng');q.querySelector('.kbo[data-ok="1"]').classList.add('kb-ok');q.querySelector('details').open=true;}
 function calc(b){const q=b.closest('.kbq'),v=parseFloat(q.querySelector('input').value),a=+q.dataset.a,t=+q.dataset.tol,r=q.querySelector('.res');
  if(isNaN(v)){r.textContent='값을 입력하세요';r.style.color='';return;}const ok=a===0?Math.abs(v)<1e-9:Math.abs(v-a)<=Math.abs(a)*t;r.textContent=ok?'✓ 정답':'✗ 정답 '+a;r.style.color=ok?'#2eaa5a':'#dc3c3c';q.querySelector('details').open=true;}
+const qH=q=>`<div class="kbq" style="margin:8px 0"><b>${esc(q.q)}</b>${q.o.map((o,j)=>`<div class="kbo" data-ok="${j===q.a?1:0}" onclick="ans(this)"><span class="n">${j+1}. ${esc(o)}</span></div>`).join('')}<details><summary>해설</summary><div class="path-box">${esc(q.e||'')}</div></details></div>`;
+const cH=c=>`<div class="kbq" style="margin:10px 0" data-a="${c.a}" data-tol="${c.tol||0.02}"><b>${esc(c.q)}</b><div class="row" style="gap:6px;margin-top:6px"><input type="number" step="any" inputmode="decimal" style="width:130px"><span>${esc(c.u||'')}</span><button class="btn sm" onclick="calc(this)">확인</button></div><div class="res" style="font-weight:600;margin-top:4px"></div><details><summary>풀이</summary><div class="path-box">${esc(c.e||'')}</div></details></div>`;
+function bank(si){const ids=si==null?L.map(l=>l.id):KB_STAGES[si][1],P=[];cur='bank';
+ ids.forEach(id=>{const l=byId[id];if(!l)return;(l.quiz||[]).forEach(q=>P.push([l,qH(q)]));(l.calc||[]).forEach(c=>P.push([l,cH(c)]));});
+ for(let i=P.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]];}
+ $m.innerHTML=`<div class="card"><div class="row"><button class="btn ghost sm" onclick="home()">◀ 목록</button><div class="grow"></div><button class="btn sm" onclick="bank(${si==null?'null':si})">🎲 다시</button></div>
+  <h2 style="margin-top:10px">🎲 ${si==null?'전체':esc(KB_STAGES[si][0])} · ${Math.min(10,P.length)}문제</h2>${P.slice(0,10).map(([l,h])=>`<div class="muted" style="margin-top:12px;font-size:12px" onclick="go('${l.id}')">${esc(l.t)} ▸</div>${h}`).join('')||'<div class="muted">문제 없음</div>'}</div>`;scrollTo(0,0);}
+let IDX;function find(v){const q=v.trim().toLowerCase();if(q&&!IDX)IDX=new Map(L.map(l=>[l.id,(l.id+' '+l.t+' '+(l.f||'')+' '+(l.tip||'')+' '+[].concat((l.site&&l.site.sum)||[]).join(' ')+' '+(l.a||'').replace(/<[^>]+>/g,' ')).toLowerCase()]));
+ document.querySelectorAll('.stc').forEach(c=>{const d=c.querySelector('details');let n=0;d.querySelectorAll('[data-id]').forEach(e=>{const s=!q||IDX.get(e.dataset.id).includes(q);e.style.display=s?'':'none';n+=s;});c.style.display=q&&!n?'none':'';if(q)d.open=!!n;});}
 function mark(id){R.has(id)?R.delete(id):R.add(id);save();go(id);}
 /* v237: 레슨 본문 <div class="kb-anim" data-a="motor|xfmr|cb"> 자리에 움직이는 그림. 일반 원리만(실설비 값 없음), 모달이 닫히면 루프 멈춤 */
 const KBA_C={v:'#3d9bff',i:'#e8833a',f:'#2eaa5a',w:'#e5534b',arc:'#ffb02e'};
