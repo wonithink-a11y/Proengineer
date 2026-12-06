@@ -44,7 +44,7 @@ function home(){cur='';if(location.hash)location.hash='';prog();const nx=next();
   <div class="row" style="gap:6px;margin-top:8px"><input id="fq" placeholder="🔍 검색" oninput="find(this.value)" style="flex:1;font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--fg)"><button class="btn sm" onclick="bank()">🎲 10문제</button></div></div>`
   +KB_STAGES.map(([nm,ids],si)=>{ids=ids.filter(i=>byId[i]);if(!ids.length)return '';const r=ids.filter(i=>R.has(i)).length;
    return `<div class="card stc"><details class="stg"${ids.includes(nx)?' open':''}><summary>${esc(nm)} <span class="cnt">${r}/${ids.length}</span></summary>${ids.map(i=>`<div class="item" data-id="${i}" onclick="go('${i}')"><span class="n">${esc(byId[i].t)}</span>${R.has(i)?'<span class="done">✓</span>':`<span class="muted">${byId[i].min||''}분</span>`}</div>`).join('')}<div style="text-align:right;margin-top:6px"><button class="btn ghost sm" onclick="bank(${si})">🎲 이 단계 문제</button></div></details></div>`;}).join('')
-  +`<p class="muted" style="text-align:center">기초 공부 · 앱 v275 기준${PUB?' · 공개판':''}</p>`;scrollTo(0,0);}
+  +`<p class="muted" style="text-align:center">기초 공부 · 앱 v276 기준${PUB?' · 공개판':''}</p>`;scrollTo(0,0);}
 const stage=id=>(KB_STAGES.find(s=>s[1].includes(id))||[''])[0];
 function site(s){if(!s||PUB)return '';if(typeof s==='string')return `<div class="kb-h">🏭 우리 현장</div><div class="kb">${s}</div>`;
  const chip=c=>{if(!c)return '';const [t,...r]=c.split(':');return ` <span class="kb-chip kb-${t}">${esc(r.join(':'))}</span>`;};
